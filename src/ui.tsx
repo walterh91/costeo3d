@@ -5,11 +5,13 @@ export function Num({
   onChange,
   suffix,
   step = 'any',
+  lazy = false,
 }: {
   value: number
   onChange: (n: number) => void
   suffix?: string
   step?: string
+  lazy?: boolean // true: aplica el valor al salir del campo o con Enter
 }) {
   const [txt, setTxt] = useState(String(value))
   useEffect(() => {
@@ -24,9 +26,19 @@ export function Num({
         value={txt}
         onChange={(e) => {
           setTxt(e.target.value)
-          const n = Number(e.target.value.replace(',', '.'))
-          onChange(Number.isFinite(n) ? n : 0)
+          if (!lazy) {
+            const n = Number(e.target.value.replace(',', '.'))
+            onChange(Number.isFinite(n) ? n : 0)
+          }
         }}
+        onBlur={() => {
+          if (!lazy) return
+          const n = Number(txt.replace(',', '.'))
+          const v = Number.isFinite(n) ? n : 0
+          if (v !== value) onChange(v)
+          else setTxt(String(value))
+        }}
+        onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
         onFocus={(e) => e.target.select()}
       />
       {suffix && <em>{suffix}</em>}

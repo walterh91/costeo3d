@@ -32,11 +32,11 @@ export default function Settings() {
     <>
       <Card title="Precios (los que más vas a actualizar)">
         <div className="row2">
-          <Field label="Filamento por kg"><Num value={s.filamentPerKg} onChange={(n) => set({ filamentPerKg: n })} suffix="$" /></Field>
-          <Field label="Luz por kWh" hint="Mirá tu factura: total ÷ kWh"><Num value={s.kwhPrice} onChange={(n) => set({ kwhPrice: n })} suffix="$" /></Field>
-          <Field label="Fallas"><Num value={s.failurePct} onChange={(n) => set({ failurePct: n })} suffix="%" /></Field>
-          <Field label="Ganancia sobre el costo"><Num value={s.marginPct} onChange={(n) => set({ marginPct: n })} suffix="%" /></Field>
-          <Field label="Redondear precio a" hint="Hacia arriba"><Num value={s.roundTo} onChange={(n) => set({ roundTo: n })} suffix="$" /></Field>
+          <Field label="Filamento por kg"><Num lazy value={s.filamentPerKg} onChange={(n) => set({ filamentPerKg: n })} suffix="$" /></Field>
+          <Field label="Luz por kWh" hint="Mirá tu factura: total ÷ kWh"><Num lazy value={s.kwhPrice} onChange={(n) => set({ kwhPrice: n })} suffix="$" /></Field>
+          <Field label="Fallas"><Num lazy value={s.failurePct} onChange={(n) => set({ failurePct: n })} suffix="%" /></Field>
+          <Field label="Ganancia sobre el costo"><Num lazy value={s.marginPct} onChange={(n) => set({ marginPct: n })} suffix="%" /></Field>
+          <Field label="Redondear precio a" hint="Hacia arriba"><Num lazy value={s.roundTo} onChange={(n) => set({ roundTo: n })} suffix="$" /></Field>
         </div>
       </Card>
 
@@ -46,10 +46,10 @@ export default function Settings() {
             Energía: <b>{money(energyPerHour(p, s))}/h</b> · Desgaste: <b>{money(wearPerHour(p))}/h</b>
           </p>
           <div className="row2">
-            <Field label="Consumo promedio" hint="Bambu: A1 ≈ 95 W (PLA), A1 mini ≈ 57–80 W"><Num value={p.watts} onChange={(n) => setPrinter(p.id, { watts: n })} suffix="W" /></Field>
-            <Field label="Precio de compra" hint="Ponelo con lo que te costó"><Num value={p.price} onChange={(n) => setPrinter(p.id, { price: n })} suffix="$" /></Field>
-            <Field label="Vida útil estimada" hint="Bambu no publica un dato oficial"><Num value={p.lifeHours} onChange={(n) => setPrinter(p.id, { lifeHours: n })} suffix="h" /></Field>
-            <Field label="Repuestos por hora" hint="Correas, tubo PTFE, boquillas"><Num value={p.maintPerHour} onChange={(n) => setPrinter(p.id, { maintPerHour: n })} suffix="$/h" /></Field>
+            <Field label="Consumo promedio" hint="Bambu: A1 ≈ 95 W (PLA), A1 mini ≈ 57–80 W"><Num lazy value={p.watts} onChange={(n) => setPrinter(p.id, { watts: n })} suffix="W" /></Field>
+            <Field label="Precio de compra" hint="Ponelo con lo que te costó"><Num lazy value={p.price} onChange={(n) => setPrinter(p.id, { price: n })} suffix="$" /></Field>
+            <Field label="Vida útil estimada" hint="Bambu no publica un dato oficial"><Num lazy value={p.lifeHours} onChange={(n) => setPrinter(p.id, { lifeHours: n })} suffix="h" /></Field>
+            <Field label="Repuestos por hora" hint="Correas, tubo PTFE, boquillas"><Num lazy value={p.maintPerHour} onChange={(n) => setPrinter(p.id, { maintPerHour: n })} suffix="$/h" /></Field>
           </div>
         </Card>
       ))}

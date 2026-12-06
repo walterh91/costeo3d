@@ -39,8 +39,8 @@ export default function Pieces() {
           <section className="card piece" key={p.id}>
             <input className="title" value={p.name} onChange={(e) => patch(p.id, { name: e.target.value })} />
             <div className="row3">
-              <Num value={p.grams} onChange={(n) => patch(p.id, { grams: n })} suffix="g" />
-              <Num value={p.hours} onChange={(n) => patch(p.id, { hours: n })} suffix="h" />
+              <Num lazy value={p.grams} onChange={(n) => patch(p.id, { grams: n })} suffix="g" />
+              <Num lazy value={p.hours} onChange={(n) => patch(p.id, { hours: n })} suffix="h" />
               <select value={p.printerId} onChange={(e) => patch(p.id, { printerId: e.target.value })}>
                 {data.printers.map((x) => (
                   <option key={x.id} value={x.id}>{x.name.replace('Bambu Lab ', '')}</option>

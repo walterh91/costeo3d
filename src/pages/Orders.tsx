@@ -76,7 +76,7 @@ export default function Orders() {
             </div>
             <div className="row3 money">
               <div><small>Costo</small><b>{money(o.cost)}</b></div>
-              <div><small>Precio</small><Num value={o.charged} onChange={(n) => patch(o.id, { charged: n })} suffix="$" /></div>
+              <div><small>Precio</small><Num lazy value={o.charged} onChange={(n) => patch(o.id, { charged: n })} suffix="$" /></div>
               <div><small>Ganancia</small><b className={profit >= 0 ? 'good' : 'bad'}>{money(profit)}</b></div>
             </div>
             <button
