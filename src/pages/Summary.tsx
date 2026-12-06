@@ -25,6 +25,11 @@ export default function Summary() {
   }
 
   const s = stats(month)
+  const inMonth = data.orders.filter((o) => monthOf(o.date) === month)
+  const won = inMonth.filter((o) => ['en curso', 'entregado', 'cobrado'].includes(o.status)).length
+  const lost = inMonth.filter((o) => o.status === 'cancelado').length
+  const open = inMonth.length - won - lost
+  const conversion = inMonth.length > 0 ? (won / inMonth.length) * 100 : 0
   const history = useMemo(() => {
     const out: { m: string; margin: number }[] = []
     const d = new Date()
@@ -54,6 +59,16 @@ export default function Summary() {
           <div className="hero"><small>Ganancia</small><b className={s.margin >= 0 ? 'good' : 'bad'}>{money(s.margin)}</b></div>
         </div>
         <p className="muted">Por cobrar (en curso o entregado): {money(s.pending)}</p>
+      </Card>
+      <Card title="Conversión de presupuestos">
+        <p className="muted">De los presupuestos del mes, cuántos se concretaron (en curso, entregado o cobrado).</p>
+        <div className="kpis">
+          <div className="hero"><small>Conversión</small><b>{inMonth.length ? `${conversion.toFixed(0)}%` : '—'}</b></div>
+          <div><small>Presupuestos</small><b>{inMonth.length}</b></div>
+          <div><small>Concretados</small><b>{won}</b></div>
+          <div><small>Cancelados</small><b>{lost}</b></div>
+          <div><small>Sin definir</small><b>{open}</b></div>
+        </div>
       </Card>
       <Card title="Flujo de caja">
         <p className="muted">Lo cobrado menos lo que realmente gastaste (compras de filamento, repuestos, etc.).</p>
