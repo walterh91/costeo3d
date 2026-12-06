@@ -1,5 +1,5 @@
 -- Costeo 3D: tabla única para todos los datos de la app.
--- Pegar en Supabase → SQL Editor → Run (se puede correr más de una vez).
+-- Pegar en Supabase → SQL Editor → Run (la última línea falla si se corre dos veces: es normal).
 
 create table if not exists public.items (
   user_id    uuid not null default auth.uid() references auth.users on delete cascade,
@@ -18,7 +18,5 @@ create policy "own items" on public.items
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
--- Cambios en vivo entre dispositivos
-do $$ begin
-  alter publication supabase_realtime add table public.items;
-exception when duplicate_object then null; end $$;
+-- Cambios en vivo entre dispositivos (correr una sola vez; si dice que ya existe, ignorar)
+alter publication supabase_realtime add table public.items;
