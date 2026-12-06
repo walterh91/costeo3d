@@ -12,6 +12,9 @@ create table if not exists public.items (
 
 alter table public.items enable row level security;
 
+-- Permiso de acceso para usuarios logueados (las reglas de abajo limitan a cada uno a sus filas)
+grant select, insert, update, delete on public.items to authenticated;
+
 drop policy if exists "own items" on public.items;
 create policy "own items" on public.items
   for all to authenticated
