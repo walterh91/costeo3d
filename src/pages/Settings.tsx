@@ -5,7 +5,7 @@ import { Card, Field, Num } from '../ui'
 import type { AppData, Printer, Settings as S } from '../types'
 
 export default function Settings() {
-  const { data, update, replace } = useStore()
+  const { data, update, replace, session } = useStore()
   const file = useRef<HTMLInputElement>(null)
   const set = (c: Partial<S>) => update((d) => ({ ...d, settings: { ...d.settings, ...c } }))
   const setPrinter = (id: string, c: Partial<Printer>) =>
@@ -53,6 +53,15 @@ export default function Settings() {
           </div>
         </Card>
       ))}
+
+      <Card title="Sesión">
+        <p className="muted">
+          Conectado como <b>{session.user.email}</b><br />
+          En este dispositivo: {data.orders.length} pedidos · {data.pieces.length} piezas · {(data.quotes ?? []).length} consultas
+        </p>
+        <p className="muted">Versión {__BUILD__}</p>
+        <button onClick={() => location.reload()}>Recargar y sincronizar</button>
+      </Card>
 
       <Card title="Respaldo">
         <p className="muted">Los datos se guardan en este dispositivo. Descargá un respaldo de vez en cuando; sirve también para pasarlos de la compu al celular.</p>
