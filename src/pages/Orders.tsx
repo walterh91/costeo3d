@@ -4,7 +4,7 @@ import { money } from '../lib/calc'
 import { Card, Num } from '../ui'
 import type { Order, OrderStatus } from '../types'
 
-const STATUSES: OrderStatus[] = ['cotizado', 'en curso', 'entregado', 'cobrado']
+const STATUSES: OrderStatus[] = ['cotizado', 'en curso', 'entregado', 'cobrado', 'cancelado']
 
 export default function Orders() {
   const { data, update } = useStore()
@@ -12,11 +12,14 @@ export default function Orders() {
     update((d) => ({ ...d, orders: d.orders.map((o) => (o.id === id ? { ...o, ...c } : o)) }))
 
   const [view, setView] = useState<'orders' | 'quotes'>('orders')
+  const [showCancelled, setShowCancelled] = useState(false)
+  const cancelled = data.orders.filter((o) => o.status === 'cancelado').length
+  const visible = data.orders.filter((o) => showCancelled || o.status !== 'cancelado')
   const quotes = data.quotes ?? []
 
   const tabs = (
     <div className="toolbar">
-      <button className={view === 'orders' ? 'primary' : ''} onClick={() => setView('orders')}>Pedidos ({data.orders.length})</button>
+      <button className={view === 'orders' ? 'primary' : ''} onClick={() => setView('orders')}>Pedidos ({data.orders.length - cancelled})</button>
       <button className={view === 'quotes' ? 'primary' : ''} onClick={() => setView('quotes')}>Consultas ({quotes.length})</button>
     </div>
   )
@@ -53,7 +56,12 @@ export default function Orders() {
   return (
     <>
       {tabs}
-      {data.orders.map((o) => {
+      {cancelled > 0 && (
+        <button className="link" onClick={() => setShowCancelled(!showCancelled)}>
+          {showCancelled ? 'Ocultar' : 'Mostrar'} cancelados ({cancelled})
+        </button>
+      )}
+      {visible.map((o) => {
         const profit = o.charged - o.cost
         return (
           <section className={`card order st-${o.status.replace(' ', '')}`} key={o.id}>

@@ -23,7 +23,7 @@ export interface Piece {
   printerId: string
 }
 
-export type OrderStatus = 'cotizado' | 'en curso' | 'entregado' | 'cobrado'
+export type OrderStatus = 'cotizado' | 'en curso' | 'entregado' | 'cobrado' | 'cancelado'
 
 export interface Order {
   id: string

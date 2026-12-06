@@ -9,7 +9,7 @@ export default function Summary() {
 
   const stats = (m: string) => {
     const paid = data.orders.filter((o) => o.status === 'cobrado' && monthOf(o.date) === m)
-    const pending = data.orders.filter((o) => o.status !== 'cobrado' && o.status !== 'cotizado' && monthOf(o.date) === m)
+    const pending = data.orders.filter((o) => o.status !== 'cobrado' && o.status !== 'cotizado' && o.status !== 'cancelado' && monthOf(o.date) === m)
     const income = paid.reduce((s, o) => s + o.charged, 0)
     const cost = paid.reduce((s, o) => s + o.cost, 0)
     const spent = data.expenses.filter((e) => monthOf(e.date) === m).reduce((s, e) => s + e.amount, 0)
