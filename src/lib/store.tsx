@@ -73,7 +73,6 @@ export function StoreProvider({ session, children }: { session: Session; childre
   const [status, setStatus] = useState<Status>('loading')
   const [syncError, setSyncError] = useState<string | null>(null)
   const ref = useRef(data)
-  const userId = session.user.id
 
   const apply = useCallback((d: AppData) => {
     ref.current = d
@@ -86,22 +85,22 @@ export function StoreProvider({ session, children }: { session: Session; childre
     const upserts: object[] = []
     for (const [k, r] of b)
       if (JSON.stringify(a.get(k)?.data) !== JSON.stringify(r.data))
-        upserts.push({ user_id: userId, kind: r.kind, id: r.id, data: r.data, updated_at: new Date().toISOString() })
+        upserts.push({ kind: r.kind, id: r.id, data: r.data, updated_at: new Date().toISOString() })
     const removed = [...a.entries()].filter(([k]) => !b.has(k)).map(([, r]) => r)
     try {
       if (upserts.length) {
-        const { error } = await supabase.from('items').upsert(upserts)
+        const { error } = await supabase.from('items').upsert(upserts, { onConflict: 'kind,id' })
         if (error) throw error
       }
       for (const r of removed) {
-        const { error } = await supabase.from('items').delete().match({ user_id: userId, kind: r.kind, id: r.id })
+        const { error } = await supabase.from('items').delete().match({ kind: r.kind, id: r.id })
         if (error) throw error
       }
       setSyncError(null)
     } catch (e) {
       setSyncError((e as Error).message ?? 'Error de sincronización')
     }
-  }, [userId])
+  }, [])
 
   const refetch = useCallback(async () => {
     const { data: rows, error } = await supabase.from('items').select('kind,id,data')
