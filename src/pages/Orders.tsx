@@ -4,22 +4,32 @@ import { money } from '../lib/calc'
 import { Card, Num } from '../ui'
 import type { Order, OrderStatus } from '../types'
 
-const STATUSES: OrderStatus[] = ['cotizado', 'en curso', 'entregado', 'cobrado', 'cancelado']
+// 'en curso' se muestra como "pedido": el valor guardado no cambia, así no hay que migrar datos
+const STATUSES: { value: OrderStatus; label: string; tab: string }[] = [
+  { value: 'cotizado', label: 'cotizado', tab: 'Cotizados' },
+  { value: 'en curso', label: 'pedido', tab: 'Pedidos' },
+  { value: 'entregado', label: 'entregado', tab: 'Entregados' },
+  { value: 'cobrado', label: 'cobrado', tab: 'Cobrados' },
+  { value: 'cancelado', label: 'cancelado', tab: 'Cancelados' },
+]
 
 export default function Orders() {
   const { data, update } = useStore()
   const patch = (id: string, c: Partial<Order>) =>
     update((d) => ({ ...d, orders: d.orders.map((o) => (o.id === id ? { ...o, ...c } : o)) }))
 
-  const [view, setView] = useState<'orders' | 'quotes'>('orders')
-  const [showCancelled, setShowCancelled] = useState(false)
-  const cancelled = data.orders.filter((o) => o.status === 'cancelado').length
-  const visible = data.orders.filter((o) => showCancelled || o.status !== 'cancelado')
+  const [view, setView] = useState<OrderStatus | 'quotes'>('cotizado')
+  const visible = data.orders.filter((o) => o.status === view)
+  const total = visible.reduce((sum, o) => sum + o.charged, 0)
   const quotes = data.quotes ?? []
 
   const tabs = (
-    <div className="toolbar">
-      <button className={view === 'orders' ? 'primary' : ''} onClick={() => setView('orders')}>Pedidos ({data.orders.length - cancelled})</button>
+    <div className="chips">
+      {STATUSES.map((s) => (
+        <button key={s.value} className={view === s.value ? 'primary' : ''} onClick={() => setView(s.value)}>
+          {s.tab} ({data.orders.filter((o) => o.status === s.value).length})
+        </button>
+      ))}
       <button className={view === 'quotes' ? 'primary' : ''} onClick={() => setView('quotes')}>Consultas ({quotes.length})</button>
     </div>
   )
@@ -45,21 +55,13 @@ export default function Orders() {
       </>
     )
 
-  if (data.orders.length === 0)
-    return (
-      <>
-        {tabs}
-        <Card>Todavía no hay pedidos. Cotizá una pieza en la calculadora y guardala como pedido.</Card>
-      </>
-    )
-
   return (
     <>
       {tabs}
-      {cancelled > 0 && (
-        <button className="link" onClick={() => setShowCancelled(!showCancelled)}>
-          {showCancelled ? 'Ocultar' : 'Mostrar'} cancelados ({cancelled})
-        </button>
+      {visible.length === 0 ? (
+        <Card>No hay nada en esta solapa.</Card>
+      ) : (
+        <p className="muted">Total: {money(total)}</p>
       )}
       {visible.map((o) => {
         const profit = o.charged - o.cost
@@ -71,7 +73,7 @@ export default function Orders() {
                 <div className="muted">{o.date}{o.client ? ` · ${o.client}` : ''}</div>
               </div>
               <select value={o.status} onChange={(e) => patch(o.id, { status: e.target.value as OrderStatus })}>
-                {STATUSES.map((s) => <option key={s}>{s}</option>)}
+                {STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
               </select>
             </div>
             <div className="row3 money">
